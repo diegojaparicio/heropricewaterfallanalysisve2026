@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero Venezuela price waterfall</title>
+<meta name="claude:search" content="Interactive price model for Hero motorcycles in Venezuela: a waterfall from FOB to consumer price by model, who keeps what, and a comparison of the resulting price against competitor models in Colombia and El Salvador. Sliders change duty, freight, margins and taxes live. Dark dashboard with two tabs.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f1117;--bg2:#161a24;--bg3:#1d2130;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--text:#e8eaf0;--text2:#a9aebf;--text3:#868da2;--green:#22c98a;--red:#e05c5c;--blue:#4d9fff;--purple:#a78bfa;--amber:#f5a623;--slate:#4a5270;--mono:'DM Mono',ui-monospace,monospace;--sans:'DM Sans',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);overflow-x:clip}
+h1,h2,p{margin:0}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:20px}
+h1{font-size:clamp(25px,3vw,34px);line-height:1.15;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:17px;font-weight:600;margin:34px 0 4px}
+.sub{color:var(--text2);font-size:14px;max-width:78ch}h2+.sub{margin-bottom:14px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--text2);margin-bottom:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;align-items:center;gap:14px;padding:12px 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:20}
+.logo{white-space:nowrap;font:500 14px var(--mono);letter-spacing:.05em}.btn{font:500 13px var(--mono);background:var(--bg3);border:1px solid var(--line2);border-radius:6px;padding:8px 12px;min-height:38px}
+.btn:hover{border-color:var(--blue)}.right{margin-left:auto;font:13px var(--mono);color:var(--text3)}#open,#close{display:none}
+.main{display:flex;align-items:stretch}
+aside{width:320px;flex:none;border-right:1px solid var(--line);background:var(--bg)}
+.side{position:sticky;top:63px;max-height:calc(100vh - 63px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--bg3) transparent}
+.grp{padding:16px 20px 8px;border-bottom:1px solid var(--line)}.grp h3{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--c)}
+.ctl{margin-bottom:10px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--text2)}.ctl output{font:500 13px var(--mono);color:var(--text)}
+.ctl small{display:block;font-size:13px;line-height:1.35;color:var(--text3)}
+.rng{position:relative}.rng i{position:absolute;top:9px;width:2px;height:10px;background:var(--red);pointer-events:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:linear-gradient(#22304d,#22304d) center/100% 3px no-repeat;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--c);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--c)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--c)}
+main{flex:1;padding:20px 28px 48px;max-width:1320px}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:20px}.tabs button{padding:10px 16px;min-height:44px;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs [aria-selected=true]{color:var(--text);font-weight:500;border-color:var(--blue)}
+.duty{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:24px;font-size:14px;color:var(--text2)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:4px}
+.seg button{padding:6px 13px;min-height:36px;border-radius:6px;font-size:14px;color:var(--text2)}.seg button:hover{color:var(--text)}.seg [aria-pressed=true]{background:rgba(77,159,255,.18);color:var(--text);box-shadow:inset 0 0 0 1px var(--blue)}
+@media(max-width:1000px){#open,#close{display:block}.right{display:none}#open{margin-left:auto}header{padding:12px 16px}main{padding:14px 16px 40px}
+aside{position:fixed;inset:0 0 0 auto;width:min(340px,92vw);z-index:30;visibility:hidden;transform:translateX(100%);transition:transform .2s,visibility .2s;box-shadow:-20px 0 60px #000a}aside.on{transform:none;visibility:visible}.side{top:0;max-height:100vh;height:100%}#close{margin:12px 20px 0}}
+</style>
+<style>
+.hl,.he{display:inline-block;flex:none;background:#fff center/contain no-repeat content-box padding-box;border-radius:5px;vertical-align:middle}
+.hl{width:92px;height:34px;padding:5px 8px;background-image:url(data:image/png;base64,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)}
+.he{width:20px;height:24px;padding:3px;margin-right:8px;border-radius:4px;background-image:url(data:image/png;base64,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)}
+h1 .he{width:.98em;height:1.2em;padding:.14em;margin-right:.35em;vertical-align:-.2em}
+.mn{display:flex;align-items:center}.right{display:flex;align-items:center;gap:14px}
+.gm .hl{margin:0 0 4px}@media(max-width:1000px){.right{display:flex}.right span:last-child{display:none}#open{margin-left:0}}@media(max-width:480px){.right{display:none}#open{margin-left:auto}}
+@media(max-width:760px){.models .he{width:17px;height:20px;padding:2px;margin-right:5px}.r .he{width:16px;height:19px;padding:2px;margin-right:5px}}
+</style>
+<header><span class="logo">GRUPO APEX</span><button class="btn" id="reset">↺ Reset<span class="lg">&nbsp;to base case</span></button><button class="btn" id="open">Assumptions</button><span class="right"><i class="hl" role="img" aria-label="Hero"></i><span>Venezuela 2026 · Confidential</span></span></header>
+<div class="main"><aside id="aside" aria-label="Assumptions"><div class="side"><button class="btn" id="close">Close</button><div id="ctls"></div></div></aside>
+<main>
+<div class="tabs" role="tablist"><button role="tab" id="t-waterfall" aria-controls="p-waterfall">VE waterfall 2026</button><button role="tab" id="t-benchmarks" aria-controls="p-benchmarks">VE vs benchmarks</button></div>
+<div class="duty"><span>Import duty scenario</span><div class="seg" id="duty"></div></div>
+
+<style>
+.models{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:18px 0 12px}
+.models button{text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--text2)}.models button:hover{border-color:var(--line2)}
+.models b{display:block;font:500 18px var(--mono);color:var(--text)}.models small{font-size:13px;color:var(--text3)}.models [aria-pressed=true]{border-color:var(--blue);background:rgba(77,159,255,.12)}
+.wfwrap{container-type:inline-size}
+.wf{display:flex;height:410px;padding-top:44px;position:relative}
+.col{flex:1;display:flex;flex-direction:column;position:relative;outline-offset:-2px}
+.plot{flex:1;position:relative;border-bottom:1px solid var(--line2)}
+.bar{position:absolute;left:12%;right:12%;bottom:var(--a);height:max(var(--s),2px);background:var(--k);border-radius:4px;transition:bottom .35s,height .35s,left .35s,width .35s}
+.tot .bar{border-radius:4px 4px 0 0}.col:hover .bar{filter:brightness(1.18)}
+.con{position:absolute;left:88%;width:24%;bottom:var(--e);border-top:1px solid var(--text3);transition:bottom .35s}.col:last-child .con{display:none}
+.val{position:absolute;left:-6px;right:-6px;bottom:calc(var(--a) + var(--s) + 5px);text-align:center;font:500 13px/1.25 var(--mono);transition:bottom .35s,left .35s}.val small{display:block;font-size:13px;font-weight:400;color:var(--text3)}
+.lab{height:60px;padding:8px 2px 0;font-size:13px;line-height:1.2;text-align:center;color:var(--text2)}.tot .lab{color:var(--text);font-weight:600}
+@container (max-width:900px){.wf{display:block;height:auto;padding:0}.col{flex-direction:row-reverse;align-items:center;height:36px}.plot{height:100%;border:0;border-left:1px solid var(--line2)}.lab{width:124px;flex:none;height:auto;padding:0 10px 0 0;text-align:left}
+.bar,.tot .bar{left:var(--a);right:auto;bottom:7px;width:max(var(--s),2px);height:22px;border-radius:4px}.con{display:none}.val{left:calc(var(--a) + var(--s) + 7px);right:auto;bottom:9px;white-space:nowrap}.val small{display:inline;margin-left:6px}}
+@container (max-width:520px){.val small{display:none}.lab{width:104px}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-top:12px}.kpi{background:var(--bg2);border:1px solid var(--line);border-left:2px solid var(--k);border-radius:12px;padding:14px 16px;font-size:13px;color:var(--text2)}.kpi b{display:block;font:500 23px/1.35 var(--mono);color:var(--k)}
+.who{display:grid;grid-template-columns:130px 1fr;gap:8px 14px;align-items:center}.who button{text-align:left;font-size:14px;color:var(--text2);padding:9px 0}.who .on{color:var(--text);font-weight:600}
+.stack{display:flex;gap:2px;height:36px}.stack div{background:var(--k);color:#0f1117;font:500 13px/36px var(--mono);text-align:center;overflow:hidden;transition:flex-grow .35s}.stack div:first-child{border-radius:5px 0 0 5px}.stack div:last-child{border-radius:0 5px 5px 0}.dim{opacity:.6}
+.gm{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.gm .kpi b{font-size:28px}.gm strong{color:var(--text);font-size:15px;display:block}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal;min-width:190px}
+th{font-weight:500;font-size:13px;color:var(--text2);background:var(--bg3)}td:not(:first-child){font-family:var(--mono);font-size:13px}tr.s td{background:var(--bg3);font-weight:600}tr.m td{color:var(--text3)}td.sel{background:rgba(77,159,255,.09)}tr:last-child td{border:0}
+.tb{padding:0;overflow:hidden}.hd{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:34px 0 14px}.hd h2{margin:0 0 4px}
+ul{margin:0;padding-left:18px;color:var(--text2);font-size:14px;max-width:95ch}li{margin:5px 0}
+#tip{position:fixed;z-index:40;pointer-events:none;background:#262c3f;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;font-size:13px;width:260px;box-shadow:0 10px 30px #0009}#tip div{display:flex;justify-content:space-between;gap:12px;color:var(--text2)}#tip .num{color:var(--text)}
+@media(max-width:760px){.models{grid-template-columns:repeat(3,1fr)}.models button{padding:9px}.models b{font-size:16px}.gm{grid-template-columns:1fr}.card{padding:14px}.tb{padding:0}.who{grid-template-columns:1fr;gap:2px}.who button{padding:8px 0 0}}
+@media(max-width:480px){.lg{display:none}.models{grid-template-columns:1fr 1fr}.bm header{flex-wrap:wrap}.stack div{font-size:0}.stack div.big{font-size:13px}}
+</style>
+<section id="p-waterfall" role="tabpanel" aria-labelledby="t-waterfall">
+<h1 id="h-w"></h1><p class="sub" id="s-w" style="margin-top:8px"></p>
+<div class="models" id="models"></div>
+<div class="card wfwrap"><div class="legend" id="lg1"></div><div class="wf" id="wf"></div></div>
+<div class="kpis" id="kp"></div>
+<h2>Who keeps what</h2><p class="sub">Share of the consumer price. Hero's share is the FOB price; distributor and dealer shares are gross, before their own running costs.</p>
+<div class="card"><div class="legend" id="lg2"></div><div class="who" id="who"></div></div>
+<h2 id="h-gm">Gross margin by layer</h2><p class="sub">Each layer's gross profit over its own selling price.</p><div class="gm" id="gm"></div>
+<div class="hd"><div><h2>Full waterfall, all models</h2><p class="sub">Per unit. The selected model is highlighted.</p></div><div class="seg" id="unit"></div></div>
+<div class="card tb"><div class="scroll" tabindex="0"><table id="tw"></table></div></div>
+<h2>Notes</h2><ul>
+<li>Import duty: fully built motorcycles (HS 8711) moved from 20% to 35% in the August 2026 Gaceta Oficial reform. The 20% kit rate requires a registered local assembler plus COMEX and RL-20 licences; 16% also requires proven national parts content. Rates come from press reports and should be confirmed with a customs broker.</li>
+<li>FOB is the mid-point of the range indicated by Hero. Hunk 125 is a single working estimate, with no range received yet.</li>
+<li>Every import needs a COMEX permit (Régimen Legal 9) and SENCAMER quality certification (Régimen Legal 20). AIFEM cites about $280 per container per day in delay costs; the days held at port are an assumption.</li>
+<li>Import IVA is paid at customs and credited against sales IVA, so it is a working-capital need and not part of the price build-up.</li>
+<li>IGTF (3%) applies when the consumer pays in foreign currency to a special taxpayer. Set it to 0% for sales paid in bolívares.</li>
+<li>Not modelled: municipal economic-activity tax (about 1–3% of gross sales), income tax, plates and registration, and the financing of import IVA.</li></ul>
+</section>
+
+<style>
+.gaps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0 0}.gaps .kpi b{font-size:26px}.gaps strong{color:var(--text);font-size:14px;display:block}
+.bms{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bm header{all:unset;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.bm h3{margin:0;font-size:16px;font-weight:600}.bm.ref{opacity:.72}
+.tag{font:500 13px var(--mono);padding:3px 9px;border-radius:5px;white-space:nowrap}.lo{color:var(--green);background:rgba(34,201,138,.13)}.hi{color:#f07f7f;background:rgba(224,92,92,.15)}
+.r{display:grid;grid-template-columns:132px 1fr 58px 54px;gap:10px;align-items:center;height:32px;font-size:13px;color:var(--text2)}.r .t{position:relative;height:100%;display:flex;align-items:center}.r .t div{height:18px;border-radius:0 4px 4px 0;background:var(--slate);transition:width .35s}.r.h{color:var(--text);font-weight:600}.r.h .t div{background:var(--blue)}.r .num{text-align:right}.r>span:first-child{line-height:1.15}
+.av{position:absolute;top:0;bottom:0;border-left:2px dashed var(--amber);transition:left .35s}.no{font-size:13px;color:var(--text3);margin-top:8px}
+td a{text-decoration-color:var(--text3);text-underline-offset:3px}td small{display:block;font-size:13px;color:var(--text3)}
+@media(max-width:1180px){.bms{grid-template-columns:1fr}}@media(max-width:760px){.gaps{grid-template-columns:1fr 1fr}.r{grid-template-columns:104px 1fr 52px 46px;gap:7px}}
+</style>
+<section id="p-benchmarks" role="tabpanel" aria-labelledby="t-benchmarks" hidden>
+<h1 id="h-b"></h1><p class="sub" id="s-b" style="margin-top:8px"></p>
+<div class="gaps" id="gaps"></div>
+<div class="hd"><div><h2>Model by model</h2><p class="sub">Retail price in USD. The percentage is Hero's price against that competitor.</p></div><div class="seg" id="mkt"></div></div>
+<div class="legend"><span><i class="dot" style="background:var(--blue)"></i>Hero, Venezuela</span><span><i class="dot" style="background:var(--slate)"></i>Competitor</span><span><i class="dot" style="background:none;border-left:2px dashed var(--amber);border-radius:0"></i>Benchmark average</span></div>
+<div class="bms" id="bms"></div>
+<h2>Benchmark prices and sources</h2><p class="sub">Each price links to its source. Colombian prices are converted at COP 3,472.70 per USD (TRM, 23 December 2026). † marks an unofficial, older or undated listing.</p>
+<div class="card tb"><div class="scroll" tabindex="0"><table id="tb"></table></div></div>
+<h2>Notes</h2><ul>
+<li>Benchmark prices are retail including VAT and excluding registration. Colombia uses official or dealer list prices; El Salvador stands in for Central America because it is a USD market with the most published prices.</li>
+<li>Hero's price is the modelled Venezuelan consumer price, including IVA and IGTF, under the duty scenario selected above.</li>
+<li>Averages skip models with no published price. In the combined view, a model sold in one market counts at that market's price.</li>
+<li>FZ150 compares the FZ 3.0 in Colombia with the FZ 2.0 in El Salvador. The El Salvador YBR125 is the YBR 125 G, and the Dio is the Dio 110.</li>
+<li>Eco 150 is measured against the XR 190L, a larger dual-sport, so its gap overstates the like-for-like advantage.</li>
+<li>Duke 250 is a premium model priced well above the rest of its group and lifts the Hunk 250 average.</li></ul>
+</section>
+</main></div><div id="tip" hidden></div>
+<script id="model">
+const MODELS=[{n:'Xpulse 150',u:72,lo:1100,hi:1150},{n:'Eco 150',u:108,lo:720,hi:750},{n:'Hunk 125',u:72,lo:900,hi:900},{n:'Hunk 160R 4V',u:84,lo:1380,hi:1400},{n:'Hunk 250',u:42,lo:1800,hi:1850},{n:'Xoom 125',u:57,lo:980,hi:980,ref:1}];
+const DUTY=[['CBU',35,'Fully built bikes'],['SKD/CKD kit',20,'Kits for local assembly'],['CKD + local parts',16,'Kits with national parts content']];
+const BASE={duty:1,ocean:5000,ins:.3,fee:1,port:2500,days:15,perday:280,dom:565,wh:12,pdi:11,inl:55,mk:0,ti:0,dist:20,deal:10,iva:16,igtf:3,bcv:939.56,fob:MODELS.map(m=>(m.lo+m.hi)/2)};
+const COP=3472.7;
+function calc(i,s){const u=MODELS[i].u,r={},p=k=>s[k]/100;r.fob=s.fob[i];r.fr=s.ocean/u;r.ins=r.fob*p('ins');r.cif=r.fob+r.fr+r.ins;r.duty=r.cif*DUTY[s.duty][1]/100;r.fee=r.cif*p('fee');r.port=s.port/u;r.delay=s.perday*s.days/u;
+r.landed=r.cif+r.duty+r.fee+r.port+r.delay;r.impiva=(r.cif+r.duty+r.fee)*p('iva');r.dom=s.dom/u;r.wh=s.wh;r.pdi=s.pdi;r.wcost=r.landed+r.dom+r.wh+r.pdi;r.inl=s.inl;r.total=r.wcost+r.inl;
+r.srp=r.total/((1-p('dist'))*(1-p('deal'))-p('mk')-p('ti'));r.mk=r.srp*p('mk');r.ti=r.srp*p('ti');r.full=r.total+r.mk+r.ti;r.dp=r.full/(1-p('dist'));r.distm=r.dp-r.full;r.dealm=r.srp-r.dp;r.ivav=r.srp*p('iva');r.srpi=r.srp+r.ivav;r.igtf=r.srpi*p('igtf');r.price=r.srpi+r.igtf;r.bs=r.price*s.bcv;
+r.who=[r.fob,r.fr+r.ins+r.port+r.delay+r.dom+r.wh+r.pdi+r.inl,r.duty+r.fee+r.ivav+r.igtf,r.mk+r.ti,r.distm,r.dealm];return r}
+const BENCH=[
+{
+"n": "Xpulse 150",
+"b": [
+{
+"n": "XR 150L",
+"k": "Honda",
+"co": {
+"v": 10590000,
+"s": "Fanalca Honda (official dealer listing), XR150L 2.0 COP 10,590,000",
+"u": "https://movilidadtu360.bancolombia.com/honda-xr-150l-2-0-fanalca-honda/p"
+},
+"sv": {
+"v": 2799,
+"s": "Honda El Salvador, XR150L model 2027 USD 2,799 'todo incluido'",
+"u": "https://www.honda.sv/honda-motos-todo-terreno"
+}
+},
+{
+"n": "XTZ 150",
+"k": "Yamaha",
+"co": {
+"v": 14500000,
+"s": "Incolmotos Yamaha Colombia, XTZ150 COP 14,500,000 IVA incl.",
+"u": "https://www.incolmotos-yamaha.com.co/vehiculo/xtz150-abs/"
+},
+"sv": {
+"v": 3590,
+"s": "Siman El Salvador (retailer), Yamaha XTZ 150 list USD 3,590",
+"u": "https://sv.siman.com/motocicletas/yamaha?map=category-2%2Cbrand"
+}
+},
+{
+"n": "NK 150",
+"k": "CFMoto",
+"co": "not sold",
+"sv": "not sold"
+}
+]
+},
+{
+"n": "Eco 150",
+"b": [
+{
+"n": "XR 190L",
+"k": "Honda",
+"co": {
+"v": 13900000,
+"s": "Fanalca Honda (official dealer listing), XR190L 2.0 COP 13,900,000",
+"u": "https://movilidadtu360.bancolombia.com/xr-190l-2-0-fanalca-honda/p"
+},
+"sv": {
+"v": 3369,
+"s": "La Curacao El Salvador (retailer), Honda XR 190 L 2026 USD 3,369",
+"u": "https://www.lacuracaonline.com/elsalvador/motocicleta-todo-terreno-honda-190cc-multicolor-xr-190-l-2026-470667600019/p"
+}
+}
+]
+},
+{
+"n": "Hunk 125",
+"b": [
+{
+"n": "YBR125",
+"k": "Yamaha",
+"co": {
+"v": 8600000,
+"s": "Moto Hotwheels (dealer, unofficial), Yamaha YBR 125 2026 new COP 8,600,000",
+"u": "https://motoshotwheels.com/shop/nuevas/yamaha-ybr-125-2026-nueva/"
+},
+"sv": {
+"v": 2390,
+"s": "MiMoto El Salvador (dealer), Yamaha YBR 125 G list USD 2,390 (sale 2,190)",
+"u": "https://mimoto.com.sv/categoria/motocicletas/yamaha/"
+}
+},
+{
+"n": "CB125F",
+"k": "Honda",
+"co": {
+"v": 7050000,
+"s": "Fanalca Honda (official dealer listing), CB 125F DLX COP 7,050,000",
+"u": "https://movilidadtu360.bancolombia.com/honda-cb-125f-dlx-fanalca-honda/p"
+},
+"sv": {
+"v": 1949,
+"s": "Honda El Salvador, CB125F Twister model 2026 USD 1,949 'todo incluido'",
+"u": "https://www.honda.sv/honda-motos-sport"
+}
+},
+{
+"n": "Pulsar 125 (NS 125)",
+"k": "Bajaj",
+"co": {
+"v": 8799000,
+"s": "Grupo UMA Colombia, Pulsar NS 125 COP 8,799,000 (retrieved 23-Dec-2026)",
+"u": "https://grupouma.com/colombia/motos/"
+},
+"sv": {
+"v": 1799,
+"s": "Grupo UMA El Salvador, Pulsar NS 125 USD 1,799 (retrieved 23-Dec-2026)",
+"u": "https://grupouma.com/elsalvador/motos/"
+}
+},
+{
+"n": "Raider 125",
+"k": "TVS",
+"co": {
+"v": 7799999,
+"s": "Auteco (TVS Colombia), Raider 125 COP 7,799,999",
+"u": "https://www.auteco.com.co/moto-tvs-raider-125/p"
+},
+"sv": {
+"v": 1649,
+"s": "La Curacao El Salvador (retailer), TVS Raider 125 2026 USD 1,649",
+"u": "https://www.lacuracaonline.com/elsalvador/motocicleta-deportiva-tvs-125-cc-rojo-raider125-469023700012/p"
+}
+}
+]
+},
+{
+"n": "Hunk 160R 4V",
+"b": [
+{
+"n": "FZ150 (FZ 3.0 CO / FZ 2.0 SV)",
+"k": "Yamaha",
+"co": {
+"v": 11800000,
+"s": "Incolmotos Yamaha Colombia, FZ versión 3.0 COP 11,800,000 (page ~Feb-2026)",
+"u": "https://blucru.incolmotos-yamaha.com.co/vehiculo/fzn250a/9260/fz25-b8v6_2026/"
+},
+"sv": {
+"v": 2790,
+"s": "Siman El Salvador (retailer), Yamaha FZ 2.0 list USD 2,790",
+"u": "https://sv.siman.com/motocicletas/yamaha?map=category-2%2Cbrand"
+}
+},
+{
+"n": "TNT 150",
+"k": "Benelli",
+"co": {
+"v": 9499000,
+"s": "Centro Motos DC (Benelli dealer, CO), TNT 150 i 2025 COP 9,499,000",
+"u": "https://www.centromotosdc.com/producto/benelli-tnt-150-i/"
+},
+"sv": "–"
+},
+{
+"n": "Pulsar N160",
+"k": "Bajaj",
+"co": {
+"v": 10999000,
+"s": "Grupo UMA Colombia, Pulsar N160 Pro COP 10,999,000 (retrieved 23-Dec-2026)",
+"u": "https://grupouma.com/colombia/motos/"
+},
+"sv": {
+"v": 2319,
+"s": "Grupo UMA El Salvador, Pulsar N160 USD 2,319 (retrieved 23-Dec-2026)",
+"u": "https://grupouma.com/elsalvador/motos/"
+}
+},
+{
+"n": "Gixxer 150 (GSX150)",
+"k": "Suzuki",
+"co": {
+"v": 11390000,
+"s": "Suzuki Colombia, Gixxer FI 150 ABS COP 11,390,000 IVA incl. (Dec-2026)",
+"u": "https://www.suzuki.com.co/motocicletas"
+},
+"sv": {
+"v": 3390,
+"s": "Suzuki El Salvador, Gixxer 150 Naked FI con ABS USD 3,390 (page dated ~2024)",
+"u": "https://suzukisv.com/motocicletas-suzuki/"
+}
+},
+{
+"n": "SP160",
+"k": "Honda",
+"co": "not sold",
+"sv": "not sold"
+}
+]
+},
+{
+"n": "Hunk 250",
+"b": [
+{
+"n": "FZ25",
+"k": "Yamaha",
+"co": {
+"v": 15300000,
+"s": "Incolmotos Yamaha Colombia, FZ25 ABS COP 15,300,000 IVA incl.",
+"u": "https://www.incolmotos-yamaha.com.co/vehiculo/fzn250a/"
+},
+"sv": {
+"v": 4890,
+"s": "Siman El Salvador (retailer), Yamaha FZ25 list USD 4,890",
+"u": "https://sv.siman.com/motocicletas/yamaha?map=category-2%2Cbrand"
+}
+},
+{
+"n": "Pulsar N250",
+"k": "Bajaj",
+"co": {
+"v": 13799000,
+"s": "Grupo UMA Colombia dealer page, Pulsar N250 COP 13,799,000 (undated)",
+"u": "https://grupouma.com/colombia/establecimientos/soldamotos/"
+},
+"sv": {
+"v": 2999,
+"s": "Grupo UMA El Salvador, Pulsar N250 USD 2,999 (retrieved 23-Dec-2026)",
+"u": "https://grupouma.com/elsalvador/motos/"
+}
+},
+{
+"n": "Gixxer 250 (GSX 250)",
+"k": "Suzuki",
+"co": {
+"v": 14990000,
+"s": "Suzuki Colombia, Gixxer 250 COP 14,990,000 IVA incl. (Dec-2026)",
+"u": "https://www.suzuki.com.co/motocicletas"
+},
+"sv": {
+"v": 4290,
+"s": "Suzuki El Salvador, Gixxer Naked FI 250 USD 4,290 (page dated ~2024)",
+"u": "https://suzukisv.com/motocicletas-suzuki/"
+}
+},
+{
+"n": "Ronin 225",
+"k": "TVS",
+"co": {
+"v": 13999999,
+"s": "Auteco (TVS Colombia), Ronin 225 TD COP 13,999,999",
+"u": "https://www.auteco.com.co/moto-tvs-ronin-225-td/p"
+},
+"sv": "–"
+},
+{
+"n": "Duke 250",
+"k": "KTM",
+"co": {
+"v": 23990000,
+"s": "K-Bikes KTM dealer listing (Mercado Libre, unofficial), KTM 250 Duke Gen3 new COP 23,990,000",
+"u": "https://listado.mercadolibre.com.co/ktm-duke-250-0-km"
+},
+"sv": "–"
+}
+]
+},
+{
+"n": "Xoom 125",
+"b": [
+{
+"n": "Dio",
+"k": "Honda",
+"co": {
+"v": 7650000,
+"s": "Honda SuperMotos (Honda Colombia dealer), DIO LED DLX COP 7,650,000",
+"u": "https://hondasupermotos.com/moto/cb125f/"
+},
+"sv": {
+"v": 1179,
+"s": "La Curacao El Salvador (retailer), Honda DIO 110 USD 1,179",
+"u": "https://www.lacuracaonline.com/elsalvador/c/automotriz/motocicletas?marca=43541"
+}
+},
+{
+"n": "Ray ZR (RayZ)",
+"k": "Yamaha",
+"co": "–",
+"sv": {
+"v": 1990,
+"s": "MiMoto El Salvador (dealer), Yamaha Ray ZR list USD 1,990 (sale 1,940)",
+"u": "https://mimoto.com.sv/categoria/motocicletas/yamaha/"
+}
+}
+]
+}
+];
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function bench(g,m){const rows=g.b.map(b=>{const co=typeof b.co=='object'?b.co.v/COP:null,sv=typeof b.sv=='object'?b.sv.v:null;return{b,co,sv,p:m=='co'?co:m=='sv'?sv:avg([co,sv].filter(x=>x!=null))}});return{rows,avg:avg(rows.map(r=>r.p).filter(x=>x!=null))}}
+</script>
+<script>{
+const $=i=>document.getElementById(i),usd=x=>'$'+Math.round(x).toLocaleString('en-US'),pc=(x,d=0)=>(x*100).toFixed(d)+'%';
+const gap=x=>(x>0?'+':x<0?'−':'')+Math.abs(x*100).toFixed(1)+'%',esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),short=n=>n.replace(/ \(.*/,'');
+const HE='<i class="he" role="img" aria-label="Hero"></i>',mn=n=>`<span class="mn">${HE}<span>${n}</span></span>`,rg=x=>{const n=Math.round(x*100);return(n>0?'+':n<0?'−':'')+Math.abs(n)+'%'},fresh=()=>JSON.parse(JSON.stringify(BASE));let S=fresh(),V={m:3,tab:'waterfall',unit:'usd',mkt:'all'};
+const WHO=[['Hero (factory FOB)','--blue'],['Freight and logistics','--amber'],['Venezuelan state (duty, fee, IVA, IGTF)','--purple'],['Marketing and incentives','--text2'],['Distributor, gross','--green'],['Dealer, gross','--red']];
+const d=v=>usd(v),p1=v=>v.toFixed(1).replace(/\.0$/,'')+'%';
+const G=[['Factory','--blue',[['fob','FOB',500,2500,5,d]]],
+['Ocean and port','--amber',[['ocean',"Sea freight per 40' container",2000,10000,100,d],['ins','Cargo insurance, % of FOB',0,2,.1,p1],['port','Port, broker and permits per container',0,8000,100,d,'Assumption'],['days','Days held at port',0,90,1,v=>v+' days','Assumption'],['perday','Delay cost per container per day',0,600,10,d]]],
+['Local logistics','--amber',[['dom','Port to warehouse, per container',0,2000,5,d],['wh','Warehouse handling per unit',0,60,1,d],['pdi','Pre-delivery preparation per unit',0,60,1,d],['inl','Inland distribution per unit',0,150,1,d]]],
+['Margins and marketing','--green',[['dist','Distributor gross margin',5,35,.5,p1,'% of dealer price'],['deal','Dealer gross margin',5,30,.5,p1,'% of retail price before IVA'],['mk','Marketing fund',0,8,.5,p1,'% of retail price before IVA'],['ti','Tactical incentives',0,8,.5,p1,'% of retail price before IVA']]],
+['Taxes and exchange rate','--purple',[['fee','Customs fee, % of CIF',0,5,.5,p1],['iva','IVA (VAT)',0,20,1,p1],['igtf','IGTF on foreign-currency payments',0,3,.5,p1],['bcv','BCV rate, Bs per USD',500,2000,.01,v=>v.toFixed(2)]]]];
+const F={};$('ctls').innerHTML=G.map(([t,c,l])=>`<div class="grp" style="--c:var(${c})"><h3>${t}</h3>${l.map(a=>{F[a[0]]=a;return`<div class="ctl"><label for="i-${a[0]}"><span id="l-${a[0]}">${a[1]}</span><output id="o-${a[0]}"></output></label><div class="rng"><input type="range" id="i-${a[0]}" min="${a[2]}" max="${a[3]}" step="${a[4]}"><i id="b-${a[0]}" title="Base case"></i></div>${a[6]||a[0]=='fob'?`<small id="n-${a[0]}">${a[6]||''}</small>`:''}</div>`}).join('')}</div>`).join('');
+const get=(o,k)=>k=='fob'?o.fob[V.m]:o[k];
+for(const k in F)$('i-'+k).addEventListener('input',e=>{const v=+e.target.value;if(k=='fob')S.fob[V.m]=v;else S[k]=v;draw()});
+const seg=(id,opts,cur,set)=>{$(id).innerHTML=opts.map(([v,t],i)=>`<button data-v="${v}" aria-pressed="${v==cur()}">${t}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b){set(b.dataset.v);for(const x of $(id).children)x.ariaPressed=x==b;draw()}}};
+const segs=()=>{seg('duty',DUTY.map((x,i)=>[i,x[0]+' '+x[1]+'%']),()=>S.duty,v=>S.duty=+v);seg('unit',[['usd','USD'],['pct','% of consumer price']],()=>V.unit,v=>V.unit=v);seg('mkt',[['all','Both markets'],['co','Colombia'],['sv','El Salvador']],()=>V.mkt,v=>V.mkt=v)};
+const lg=WHO.filter((_,i)=>i!=3).map(w=>`<span><i class="dot" style="background:var(${w[1]})"></i>${w[0]}</span>`).join('');$('lg1').innerHTML=$('lg2').innerHTML=lg;
+$('models').innerHTML=MODELS.map((m,i)=>`<button data-m="${i}"></button>`).join('');
+const pick=e=>{const b=e.target.closest('[data-m]');if(b){V.m=+b.dataset.m;draw()}};$('models').onclick=$('who').onclick=pick;
+// waterfall steps: label, who index (-1 = subtotal), value, breakdown
+const steps=r=>{const a=[['FOB',0,r.fob,[['FOB price',r.fob]]],['Freight and insurance',1,r.fr+r.ins,[['Sea freight to La Guaira',r.fr],['Cargo insurance',r.ins]]],['CIF',-1,r.cif,[]],['Duty and customs fee',2,r.duty+r.fee,[['Import duty',r.duty],['Customs fee',r.fee]]],['Port and delays',1,r.port+r.delay,[['Port, broker, permits',r.port],['Demurrage',r.delay]]],['Landed cost',-1,r.landed,[]],['Local logistics',1,r.dom+r.wh+r.pdi+r.inl,[['Port to warehouse',r.dom],['Warehouse handling',r.wh],['Pre-delivery preparation',r.pdi],['Inland distribution',r.inl]]]];
+if(r.mk+r.ti>.01)a.push(['Marketing',3,r.mk+r.ti,[['Marketing fund',r.mk],['Tactical incentives',r.ti]]]);
+return a.concat([['Distributor margin',4,r.distm,[['Gross margin',r.distm]]],['Dealer price',-1,r.dp,[]],['Dealer margin',5,r.dealm,[['Gross margin',r.dealm]]],['IVA',2,r.ivav,[['IVA on retail price',r.ivav]]],['IGTF',2,r.igtf,[['IGTF on price incl. IVA',r.igtf]]],['Consumer price',-2,r.price,[]]])};
+let ST=[],P=1;
+function drawWf(r){ST=steps(r);P=r.price;const w=$('wf');if(w.children.length!=ST.length)w.innerHTML=ST.map((s,i)=>`<div class="col" tabindex="0" data-i="${i}"><div class="plot"><div class="con"></div><div class="bar"></div><div class="val"></div></div><div class="lab"></div></div>`).join('');
+const mx=w.clientWidth<=900?r.price/.76:r.price;let run=0;ST.forEach((s,i)=>{const c=w.children[i],t=s[1]<0,a=t?0:run;run=t?s[2]:run+s[2];c.className='col'+(t?' tot':'');c.style.cssText=`--a:${a/mx*100}%;--s:${s[2]/mx*100}%;--e:${run/mx*100}%;--k:var(${s[1]==-2?'--text':t?'--slate':WHO[s[1]][1]})`;c.querySelector('.val').innerHTML=`${usd(s[2])}<small>${pc(s[2]/r.price)}</small>`;c.querySelector('.lab').textContent=s[0];c.ariaLabel=`${s[0]} ${usd(s[2])}, ${pc(s[2]/r.price)} of consumer price`})}
+const tip=$('tip'),show=(c)=>{const s=ST[c.dataset.i],b=c.querySelector('.bar').getBoundingClientRect();tip.innerHTML=`<b>${s[0]}</b>`+s[3].map(x=>`<div>${x[0]}<span class="num">$${x[1].toFixed(2)}</span></div>`).join('')+`<div>${s[3].length?'Total':'Running total'}<span class="num">$${s[2].toFixed(2)}</span></div>`;tip.hidden=false;let x=b.right+10;if(x+264>innerWidth)x=b.left-270;tip.style.left=Math.max(8,Math.min(x,innerWidth-268))+'px';tip.style.top=Math.max(70,Math.min(b.top,innerHeight-tip.offsetHeight-10))+'px'},hide=()=>tip.hidden=true;
+$('wf').addEventListener('pointerover',e=>{const c=e.target.closest('.col');c?show(c):hide()});$('wf').addEventListener('pointerleave',hide);$('wf').addEventListener('focusin',e=>{const c=e.target.closest('.col');c&&show(c)});$('wf').addEventListener('focusout',hide);addEventListener('scroll',hide,{passive:true});
+const ROWS=[['fob','FOB'],['fr','Sea freight, India to La Guaira'],['ins','Cargo insurance'],['cif','CIF (customs value)','s'],['duty','Import duty'],['fee','Customs fee'],['port','Port, customs broker and permits'],['delay','Port delay and demurrage'],['landed','Duty-paid landed cost','s'],['impiva','Memo: import IVA (recoverable credit)','m'],['dom','Port to warehouse freight'],['wh','Warehouse handling'],['pdi','Pre-delivery preparation'],['wcost','Total cost at warehouse','s'],['inl','Inland distribution to dealer'],['total','Total cost incl. logistics','s'],['mk','Marketing fund'],['ti','Tactical incentives'],['distm','Distributor gross margin'],['dp','Dealer price before IVA','s'],['dealm','Dealer gross margin'],['srp','Retail price before IVA','s'],['ivav','IVA (VAT)'],['srpi','Retail price incl. IVA','s'],['igtf','IGTF'],['price','Consumer price (USD)','s'],['bs','Consumer price (Bs)','s']];
+const td=(x,n)=>{if(typeof x=='string')return`<td>${x=='–'?'–':'no price found'}</td>`;const old=/unofficial|undated|~/.test(x.s);return`<td><a href="${esc(x.u)}" target="_blank" rel="noopener" title="${esc(x.s)}">${usd(n)}</a>${old?' †':''}${x.v>1e5?`<small>COP ${x.v.toLocaleString('en-US')}</small>`:''}</td>`};
+function draw(){
+const R=MODELS.map((_,i)=>calc(i,S)),r=R[V.m],M=MODELS[V.m],du=DUTY[S.duty];
+for(const k in F){const f=F[k],v=get(S,k),b=get(BASE,k),q=(b-f[2])/(f[3]-f[2]);$('i-'+k).value=v;$('o-'+k).textContent=f[5](v);$('b-'+k).style.left=`calc(${q*100}% + ${(.5-q)*15-1}px)`}
+$('l-fob').textContent='FOB, '+M.n;$('n-fob').textContent=M.lo==M.hi?'Working estimate':`Mid-point of $${M.lo.toLocaleString('en-US')}–$${M.hi.toLocaleString('en-US')} range`;
+$('h-w').innerHTML=`${M.n}: ${usd(r.fob)} FOB becomes ${usd(r.price)} for the rider`;
+$('s-w').textContent=`${du[2]} at ${du[1]}% duty. ${M.u} units per 40' container.${M.ref?' Not in the planned portfolio, shown for reference.':''}`;
+[...$('models').children].forEach((b,i)=>{b.ariaPressed=i==V.m;b.innerHTML=`${MODELS[i].n}<b>${usd(R[i].price)}</b><small>${MODELS[i].ref?'Reference only':'FOB '+usd(R[i].fob)}</small>`});
+drawWf(r);
+$('kp').innerHTML=[['Price multiple on FOB',(r.price/r.fob).toFixed(2)+'×','consumer price over FOB','--blue'],['Duty-paid landed cost',usd(r.landed),pc(r.landed/r.fob-1)+' above FOB','--amber'],['Dealer price',usd(r.dp),'before IVA','--green'],['Retail price incl. IVA',usd(r.srpi),'if paid in bolívares, no IGTF','--purple'],['Consumer price in Bs',(r.bs/1e6).toFixed(2)+'M','at '+S.bcv.toFixed(2)+' Bs per USD','--text']].map(k=>`<div class="kpi" style="--k:var(${k[3]})">${k[0]}<b>${k[1]}</b>${k[2]}</div>`).join('');
+$('who').innerHTML=R.map((q,i)=>`<button data-m="${i}" class="${i==V.m?'on':''}">${MODELS[i].n}</button><div class="stack${MODELS[i].ref?' dim':''}">${q.who.map((v,j)=>v>.01?`<div class="${v/q.price>.12?'big':''}" style="--k:var(${WHO[j][1]});flex:${v/q.price} 1 0" title="${WHO[j][0]}: ${usd(v)}, ${pc(v/q.price,1)}">${v/q.price>.04?pc(v/q.price):''}</div>`:'').join('')}</div>`).join('');
+$('h-gm').innerHTML='Gross margin by layer, '+M.n;
+$('gm').innerHTML=[['<i class="hl" role="img" aria-label="Hero MotoCorp"></i>',.3,r.fob,'FOB','Placeholder assumption, to be replaced with Hero’s export margin','--blue'],['Distributor',S.dist/100,r.dp,'dealer price','Before warranty, marketing, financing, overhead and municipal tax','--green'],['Dealer',S.deal/100,r.srp,'retail price before IVA','Before floor, staff, rent and municipal tax','--red']].map(g=>`<div class="kpi" style="--k:var(${g[5]})"><strong>${g[0]}</strong><b>${usd(g[1]*g[2])}</b><span style="color:var(--text)">${pc(g[1],1).replace('.0','')} of ${usd(g[2])} ${g[3]}</span><br>${g[4]}</div>`).join('');
+$('tw').innerHTML=`<thead><tr><th>${V.unit=='usd'?'USD per unit':'% of consumer price'}</th>${MODELS.map(m=>`<th>${m.n}${m.ref?' (ref.)':''}</th>`).join('')}</tr></thead><tbody>`+ROWS.filter(w=>!(w[0]=='bs'&&V.unit=='pct')).map(w=>`<tr class="${w[2]||''}"><td>${w[1]}${w[0]=='duty'?` (${du[1]}%)`:''}</td>${R.map((q,i)=>`<td class="${i==V.m?'sel':''}">${w[0]=='bs'?Math.round(q.bs).toLocaleString('en-US'):V.unit=='pct'?pc(q[w[0]]/q.price,1):q[w[0]].toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>`).join('')}</tr>`).join('')+'</tbody>';
+// benchmarks
+const B=BENCH.map(g=>{const i=MODELS.findIndex(m=>m.n==g.n),x=bench(g,V.mkt);return{g,i,h:R[i].price,...x,gap:R[i].price/x.avg-1}}),port=B.filter(b=>!MODELS[b.i].ref),lo=port.filter(b=>b.gap<0).length;
+const mk={all:'Colombia and El Salvador',co:'Colombia',sv:'El Salvador'}[V.mkt];
+$('h-b').textContent=lo?`Hero lands below the benchmark average in ${lo} of ${port.length} models`:'Hero lands above the benchmark average in every model';
+$('s-b').textContent=`Modelled Venezuelan consumer price (${du[0]}, ${du[1]}% duty) against competitor retail prices in ${mk}.`;
+$('gaps').innerHTML=port.map(b=>`<div class="kpi" style="--k:${b.gap<0?'var(--green)':'#f07f7f'}"><strong>${b.g.n}</strong><b>${gap(b.gap)}</b>${usd(b.h)} vs ${usd(b.avg)}</div>`).join('');
+$('bms').innerHTML=B.map(b=>{const ok=b.rows.filter(x=>x.p!=null),no=b.rows.filter(x=>x.p==null),mx=Math.max(b.h,...ok.map(x=>x.p)),L=ok.map(x=>({n:short(x.b.n),k:x.b.k,p:x.p})).concat({n:'Hero',p:b.h,h:1}).sort((a,c)=>a.p-c.p);
+return`<div class="card bm${MODELS[b.i].ref?' ref':''}"><header><h3>${b.g.n}${MODELS[b.i].ref?' (reference only)':''}</h3><span class="tag ${b.gap<0?'lo':'hi'}">${Math.abs(b.gap*100).toFixed(1)}% ${b.gap<0?'below':'above'} average</span></header>${L.map(x=>`<div class="r${x.h?' h':''}"><span>${x.h?mn(b.g.n):x.k+' '+x.n}</span><div class="t"><div style="width:${x.p/mx*100}%"></div><i class="av" style="left:${b.avg/mx*100}%"></i></div><span class="num">${usd(x.p)}</span><span class="num" style="color:var(--text3)">${x.h?'':rg(b.h/x.p-1)}</span></div>`).join('')}<p class="no">Average ${usd(b.avg)}.${no.length?' No price published: '+no.map(x=>x.b.k+' '+short(x.b.n)).join(', ')+'.':''}</p></div>`}).join('');
+$('tb').innerHTML='<thead><tr><th>Benchmark</th><th>Colombia</th><th>El Salvador</th><th>Average</th><th>Hero price</th><th>Hero vs average</th></tr></thead><tbody>'+BENCH.map(g=>{const i=MODELS.findIndex(m=>m.n==g.n),h=R[i].price,x=bench(g,'all'),A=m=>usd(bench(g,m).avg),c=v=>`<td style="color:${v<0?'var(--green)':'#f07f7f'}">${gap(v)}</td>`;return x.rows.map(q=>`<tr><td>${q.b.k} ${esc(q.b.n)}</td>${td(q.b.co,q.co)}${td(q.b.sv,q.sv)}<td>${q.p==null?'–':usd(q.p)}</td><td>${usd(h)}</td>${q.p==null?'<td>–</td>':c(h/q.p-1)}</tr>`).join('')+`<tr class="s"><td>${HE}${g.n} benchmark average${MODELS[i].ref?' (reference only)':''}</td><td>${A('co')}</td><td>${A('sv')}</td><td>${usd(x.avg)}</td><td>${usd(h)}</td>${c(h/x.avg-1)}</tr>`}).join('')+'</tbody>';
+}
+const tab=(t,push)=>{V.tab=t;for(const k of['waterfall','benchmarks']){$("p-"+k).hidden=k!=t;$('t-'+k).ariaSelected=k==t;$('t-'+k).tabIndex=k==t?0:-1}if(push){history.replaceState(null,'','#'+t);scrollTo(0,0)}};
+for(const k of['waterfall','benchmarks']){$('t-'+k).onclick=()=>tab(k,1);$('t-'+k).onkeydown=e=>{if(/Arrow(Left|Right)/.test(e.key)){const o=k=='waterfall'?'benchmarks':'waterfall';tab(o,1);$('t-'+o).focus()}}}
+const fromHash=()=>tab(location.hash=='#benchmarks'?'benchmarks':'waterfall');addEventListener('hashchange',fromHash);
+$('reset').onclick=()=>{S=fresh();segs();draw()};$('open').onclick=()=>{$('aside').classList.add('on');$('close').focus()};$('close').onclick=()=>{$('aside').classList.remove('on');$('open').focus()};addEventListener('keydown',e=>{if(e.key=='Escape'){hide();$('aside').classList.remove('on')}});addEventListener('resize',()=>draw());
+const hot=window.claude?.hot,start=o=>{if(o?.S)S={...fresh(),...o.S};if(o?.V)V={...V,...o.V};segs();draw();fromHash()};hot?.snapshot?.(()=>({S,V}));hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
